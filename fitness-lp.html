@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORGE GYM — 無料体験</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@300;400;700&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#06060a;
+  --white:#f0efe8;
+  --red:#ff2d2d;
+  --red2:#ff6b35;
+  --gray:#111118;
+  --gray2:#1c1c26;
+  --muted:#77778a;
+}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--white);font-family:'Noto Sans JP',sans-serif;font-weight:300;overflow-x:hidden;cursor:none}
+
+/* cursor */
+.cur{position:fixed;width:12px;height:12px;background:var(--red);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s;mix-blend-mode:difference}
+.cur-r{position:fixed;width:36px;height:36px;border:1px solid rgba(255,45,45,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .15s ease}
+
+/* noise */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");pointer-events:none;z-index:1000;opacity:.35}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px 48px;z-index:100;background:linear-gradient(to bottom,rgba(6,6,10,.95),transparent);backdrop-filter:blur(4px)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:6px;color:var(--red)}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-decoration:none;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover{color:var(--red)}
+.nav-cta{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--white);background:var(--red);border:none;padding:11px 26px;text-transform:uppercase;cursor:none;transition:opacity .2s;font-weight:700}
+.nav-cta:hover{opacity:.85}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;padding:140px 48px 80px;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 55% 70% at 65% 40%,rgba(255,45,45,.09) 0%,transparent 65%),radial-gradient(ellipse 40% 50% at 10% 80%,rgba(255,107,53,.05) 0%,transparent 60%)}
+.hero-lines{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse at 60% 40%,black 20%,transparent 75%)}
+
+/* big BG text */
+.hero-bg-text{position:absolute;right:-20px;top:50%;transform:translateY(-50%);font-family:'Bebas Neue',sans-serif;font-size:clamp(180px,22vw,340px);line-height:1;color:rgba(255,255,255,.025);user-select:none;letter-spacing:-8px;pointer-events:none}
+
+.hero-content{position:relative;max-width:700px}
+.hero-tag{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--red);text-transform:uppercase;margin-bottom:24px;display:flex;align-items:center;gap:12px;opacity:0;animation:fadeUp .7s .2s forwards}
+.hero-tag::before{content:'';width:28px;height:2px;background:var(--red)}
+
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(70px,11vw,160px);line-height:.88;letter-spacing:2px;margin-bottom:28px;opacity:0;animation:fadeUp .7s .4s forwards}
+.hero-title em{color:var(--red);font-style:normal;display:block}
+
+.hero-desc{font-size:15px;line-height:1.9;color:var(--muted);max-width:440px;margin-bottom:44px;opacity:0;animation:fadeUp .7s .6s forwards}
+
+.hero-actions{display:flex;gap:16px;align-items:center;opacity:0;animation:fadeUp .7s .8s forwards}
+.btn-primary{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:3px;text-transform:uppercase;background:var(--red);color:var(--white);border:none;padding:20px 44px;cursor:none;position:relative;overflow:hidden;transition:transform .2s;font-weight:700}
+.btn-primary::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.2);transform:translateX(-101%);transition:transform .3s ease}
+.btn-primary:hover::after{transform:translateX(0)}
+.btn-primary:hover{transform:translateY(-2px)}
+.btn-ghost{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:3px;text-transform:uppercase;background:transparent;color:var(--white);border:1px solid rgba(255,255,255,.18);padding:20px 44px;cursor:none;transition:border-color .2s,color .2s}
+.btn-ghost:hover{border-color:var(--red);color:var(--red)}
+
+.hero-stats{display:flex;gap:48px;margin-top:64px;opacity:0;animation:fadeUp .7s 1s forwards}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--red);line-height:1}
+.stat-label{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:2px}
+
+/* TICKER */
+.ticker-wrap{border-top:1px solid rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.05);overflow:hidden;padding:14px 0;background:var(--gray)}
+.ticker{display:flex;animation:ticker 20s linear infinite;white-space:nowrap}
+.ticker-item{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:4px;padding:0 28px;color:var(--muted);display:flex;align-items:center;gap:28px}
+.ticker-item::after{content:'✦';color:var(--red);font-size:8px}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* EXPERIENCE SECTION */
+.experience{padding:120px 48px;background:var(--black)}
+.exp-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:80px}
+.section-tag{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:4px;color:var(--red);text-transform:uppercase;margin-bottom:14px}
+.exp-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,6vw,80px);line-height:1}
+.exp-desc{max-width:300px;color:var(--muted);font-size:13px;line-height:1.9}
+
+.exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:rgba(255,255,255,.05)}
+.exp-card{background:var(--black);padding:52px 44px;position:relative;overflow:hidden;transition:background .3s}
+.exp-card:hover{background:var(--gray2)}
+.exp-card::after{content:'';position:absolute;left:0;bottom:0;width:100%;height:2px;background:linear-gradient(90deg,var(--red),var(--red2));transform:scaleX(0);transform-origin:left;transition:transform .4s ease}
+.exp-card:hover::after{transform:scaleX(1)}
+.exp-card-num{font-family:'Bebas Neue',sans-serif;font-size:80px;color:rgba(255,45,45,.07);position:absolute;right:24px;bottom:-10px;line-height:1;pointer-events:none}
+.exp-icon{font-size:32px;margin-bottom:24px}
+.exp-name{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;margin-bottom:14px}
+.exp-text{font-size:13px;color:var(--muted);line-height:1.8;position:relative}
+
+/* FLOW SECTION */
+.flow{padding:120px 48px;background:var(--gray)}
+.flow-header{text-align:center;margin-bottom:80px}
+.flow-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,6vw,80px);margin-bottom:12px}
+.flow-sub{color:var(--muted);font-size:13px}
+
+.flow-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+.flow-steps::before{content:'';position:absolute;top:32px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,45,45,.4),rgba(255,45,45,.4),transparent)}
+.flow-step{padding:0 24px;text-align:center}
+.step-circle{width:64px;height:64px;border:2px solid var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 28px;font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--red);background:var(--gray);position:relative;z-index:1;transition:background .3s,color .3s}
+.flow-step:hover .step-circle{background:var(--red);color:var(--white)}
+.step-name{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;margin-bottom:10px}
+.step-text{font-size:12px;color:var(--muted);line-height:1.8}
+
+/* CTA */
+.cta-section{padding:160px 48px;background:var(--black);text-align:center;position:relative;overflow:hidden}
+.cta-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 50% 100%,rgba(255,45,45,.1),transparent)}
+.cta-eyebrow{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--red);text-transform:uppercase;margin-bottom:20px}
+.cta-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(60px,10vw,140px);line-height:.88;margin-bottom:28px;position:relative}
+.cta-title span{color:var(--red)}
+.cta-desc{color:var(--muted);font-size:14px;line-height:1.9;max-width:440px;margin:0 auto 52px;position:relative}
+
+.cta-form{display:flex;gap:0;max-width:500px;margin:0 auto 20px;position:relative}
+.cta-input{flex:1;background:var(--gray2);border:1px solid rgba(255,255,255,.08);border-right:none;color:var(--white);font-family:'Space Mono',monospace;font-size:12px;padding:18px 22px;outline:none;transition:border-color .2s}
+.cta-input::placeholder{color:var(--muted)}
+.cta-input:focus{border-color:rgba(255,45,45,.5)}
+.cta-submit{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;background:var(--red);color:var(--white);border:none;padding:18px 28px;cursor:none;font-weight:700;white-space:nowrap;transition:opacity .2s}
+.cta-submit:hover{opacity:.85}
+.cta-note{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px}
+
+/* FOOTER */
+footer{border-top:1px solid rgba(255,255,255,.05);padding:40px 48px;display:flex;justify-content:space-between;align-items:center}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:5px;color:var(--red)}
+.footer-text{font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px}
+
+/* ANIM */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+@media(max-width:768px){
+  nav{padding:18px 24px}
+  .nav-links{display:none}
+  .hero{padding:120px 24px 80px}
+  .hero-bg-text{display:none}
+  .hero-stats{flex-wrap:wrap;gap:28px}
+  .experience,.flow,.cta-section{padding:80px 24px}
+  .exp-header{flex-direction:column;gap:20px;align-items:flex-start}
+  .exp-grid{grid-template-columns:1fr}
+  .flow-steps{grid-template-columns:1fr 1fr;gap:40px}
+  .flow-steps::before{display:none}
+  footer{flex-direction:column;gap:14px;padding:32px 24px;text-align:center}
+  .cta-form{flex-direction:column}
+  .cta-input{border-right:1px solid rgba(255,255,255,.08);border-bottom:none}
+}
+</style>
+</head>
+<body>
+
+<div class="cur" id="cur"></div>
+<div class="cur-r" id="curR"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">FORGE</div>
+  <ul class="nav-links">
+    <li><a href="#experience">体験内容</a></li>
+    <li><a href="#flow">ご予約の流れ</a></li>
+    <li><a href="#trial">無料体験</a></li>
+  </ul>
+  <button class="nav-cta">無料体験を予約</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-bg-text">FORGE</div>
+
+  <div class="hero-content">
+    <div class="hero-tag">Free Trial Experience</div>
+    <h1 class="hero-title">
+      限界を
+      <em>超えろ。</em>
+    </h1>
+    <p class="hero-desc">
+      1日だけ、本気で変わる体験を。<br>
+      FORGEの無料体験で、あなたの身体の可能性を確かめてください。
+    </p>
+    <div class="hero-actions">
+      <button class="btn-primary">→ 無料体験を予約する</button>
+      <button class="btn-ghost">詳細を見る</button>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">2,400+</div>
+        <div class="stat-label">体験者数</div>
+      </div>
+      <div>
+        <div class="stat-num">94%</div>
+        <div class="stat-label">入会率</div>
+      </div>
+      <div>
+        <div class="stat-num">¥0</div>
+        <div class="stat-label">体験費用</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <div class="ticker-item">FREE TRIAL</div>
+    <div class="ticker-item">NO COMMITMENT</div>
+    <div class="ticker-item">PROFESSIONAL TRAINERS</div>
+    <div class="ticker-item">STATE OF THE ART EQUIPMENT</div>
+    <div class="ticker-item">ALL FITNESS LEVELS</div>
+    <div class="ticker-item">FREE TRIAL</div>
+    <div class="ticker-item">NO COMMITMENT</div>
+    <div class="ticker-item">PROFESSIONAL TRAINERS</div>
+    <div class="ticker-item">STATE OF THE ART EQUIPMENT</div>
+    <div class="ticker-item">ALL FITNESS LEVELS</div>
+  </div>
+</div>
+
+<!-- EXPERIENCE -->
+<section class="experience" id="experience">
+  <div class="exp-header reveal">
+    <div>
+      <div class="section-tag">// 無料体験の内容</div>
+      <h2 class="exp-title">この1時間で<br>すべてわかる</h2>
+    </div>
+    <p class="exp-desc">初心者からアスリートまで。プロトレーナーがあなたのレベルに合わせて完全サポートします。</p>
+  </div>
+
+  <div class="exp-grid">
+    <div class="exp-card reveal">
+      <div class="exp-card-num">01</div>
+      <div class="exp-icon">💪</div>
+      <div class="exp-name">ウェイトトレーニング</div>
+      <p class="exp-text">最新マシンと豊富なフリーウェイトで、正しいフォームをプロが直接指導。筋肉の正しい動かし方を体で覚える。</p>
+    </div>
+    <div class="exp-card reveal">
+      <div class="exp-card-num">02</div>
+      <div class="exp-icon">🔥</div>
+      <div class="exp-name">HIITプログラム</div>
+      <p class="exp-text">20分で全身を追い込む高強度インターバルトレーニング。脂肪燃焼の仕組みを体で実感する60分。</p>
+    </div>
+    <div class="exp-card reveal">
+      <div class="exp-card-num">03</div>
+      <div class="exp-icon">📊</div>
+      <div class="exp-name">ボディチェック＆カウンセリング</div>
+      <p class="exp-text">体組成測定からパーソナル目標設定まで。あなた専用のトレーニングプランを無料でご提案します。</p>
+    </div>
+    <div class="exp-card reveal">
+      <div class="exp-card-num">04</div>
+      <div class="exp-icon">🏃</div>
+      <div class="exp-name">有酸素・スタジオ見学</div>
+      <p class="exp-text">最新のカーディオマシン、ヨガ・格闘技スタジオをご案内。全施設・シャワールームも自由に使えます。</p>
+    </div>
+  </div>
+</section>
+
+<!-- FLOW -->
+<section class="flow" id="flow">
+  <div class="flow-header reveal">
+    <div class="section-tag">// ご予約の流れ</div>
+    <h2 class="flow-title">たった4ステップ</h2>
+    <p class="flow-sub">申し込みから体験まで、最短5分で完了します。</p>
+  </div>
+
+  <div class="flow-steps">
+    <div class="flow-step reveal">
+      <div class="step-circle">01</div>
+      <div class="step-name">フォーム入力</div>
+      <p class="step-text">名前・メールアドレス・希望日時を入力。1分で完了。</p>
+    </div>
+    <div class="flow-step reveal">
+      <div class="step-circle">02</div>
+      <div class="step-name">予約確定メール</div>
+      <p class="step-text">24時間以内にスタッフより確認メールをお送りします。</p>
+    </div>
+    <div class="flow-step reveal">
+      <div class="step-circle">03</div>
+      <div class="step-name">来館</div>
+      <p class="step-text">動きやすい服装でお越しください。シューズの貸し出しあり。</p>
+    </div>
+    <div class="flow-step reveal">
+      <div class="step-circle">04</div>
+      <div class="step-name">体験スタート</div>
+      <p class="step-text">専任トレーナーと一緒に約60分の無料体験を楽しむ。</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="trial">
+  <div class="cta-eyebrow reveal">// Free Trial Reservation</div>
+  <h2 class="cta-title reveal">今すぐ<br><span>予約する</span></h2>
+  <p class="cta-desc reveal">費用は一切かかりません。勧誘もしません。ただ、全力で体験してください。</p>
+  <div class="cta-form reveal">
+    <input class="cta-input" type="email" placeholder="メールアドレスを入力">
+    <button class="cta-submit">無料で予約 →</button>
+  </div>
+  <div class="cta-note reveal">クレジットカード不要 · いつでもキャンセルOK · 完全無料</div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">FORGE GYM</div>
+  <div class="footer-text">© 2026 FORGE GYM. ALL RIGHTS RESERVED.</div>
+</footer>
+
+<script>
+const cur = document.getElementById('cur');
+const curR = document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+});
+(function loop(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;
+  curR.style.left=rx+'px';curR.style.top=ry+'px';
+  requestAnimationFrame(loop);})();
+
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting)setTimeout(()=>e.target.classList.add('visible'),i*90);
+  });
+},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
